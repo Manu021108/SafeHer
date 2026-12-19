@@ -1,0 +1,14 @@
+node_modules/
+.env*
+!.env.example
+.expo/
+dist/
+android/
+ios/
+*.jks
+*.keystore
+credentials.json
+hercache.txt
+
+.tools/
+SafeHer.zip

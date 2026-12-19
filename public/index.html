@@ -1,0 +1,53 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1" /><meta
+  name="referrer"
+  content="no-referrer"
+/><title>SafeHer · Shared position</title
+><style>
+  body {
+    max-width: 32rem;
+    margin: 12vh auto;
+    padding: 24px;
+    font: 18px/1.6 system-ui;
+    color: #231945;
+    background: #f8fafc;
+  }
+  a {
+    color: #6d28d9;
+  }
+</style>
+<h1>SafeHer</h1>
+<p id="status">Checking access…</p>
+<a hidden target="_blank" rel="noopener noreferrer"
+  >Open last position in Maps</a
+>
+<script>
+  const [uid, id, token] = location.hash.slice(1).split("."),
+    a = document.querySelector("a"),
+    label = document.querySelector("p");
+  async function poll() {
+    try {
+      const r = await fetch("/latest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uid, id, token }),
+      });
+      if (!r.ok) throw Error();
+      const { point: p, expires } = await r.json();
+      label.textContent =
+        "Last recorded " +
+        new Date(p.time).toLocaleString() +
+        " · Access ends " +
+        new Date(expires).toLocaleTimeString();
+      a.href = "https://maps.google.com/?q=" + p.latitude + "," + p.longitude;
+      a.hidden = false;
+    } catch {
+      a.hidden = true;
+      a.removeAttribute("href");
+      label.textContent =
+        "Location unavailable. Check your connection or ask the sender whether the link is still active.";
+    }
+    setTimeout(poll, 20000);
+  }
+  poll();
+</script>
